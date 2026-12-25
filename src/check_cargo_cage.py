@@ -1,0 +1,55 @@
+"""Self-checks for cargo_cage.build_cage.
+
+Run: python src/check_cargo_cage.py
+Checks one watertight solid, overall bounds and a volume band for key
+configurations sampled from the Orof generator.
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from cargo_cage import build_cage
+
+
+def size(shape):
+    b = shape.bounding_box()
+    return (b.size.X, b.size.Y, b.size.Z)
+
+
+def check(name, kwargs, expected_size, volume_band):
+    shape = build_cage(**kwargs)
+    solids = shape.solids()
+    assert len(solids) == 1, f"{name}: {len(solids)} solids"
+    assert shape.is_valid, f"{name}: invalid solid"
+    got = size(shape)
+    for axis, want, got_v in zip("XYZ", expected_size, got):
+        assert abs(got_v - want) < 0.05, f"{name}: {axis} {got_v:.3f} != {want:.3f}"
+    lo, hi = volume_band
+    assert lo <= shape.volume <= hi, f"{name}: volume {shape.volume:.0f} outside {lo}..{hi}"
+    print(f"ok  {name:12s}  bounds {got[0]:.2f} x {got[1]:.2f} x {got[2]:.2f}  vol {shape.volume:.0f} mm^3")
+    return shape
+
+
+if __name__ == "__main__":
+    base = check("default", dict(width=100, height=260, radius=50, thickness=3),
+                 (100.0, 40.42, 260.0), (68000, 71000))
+    check("nalgene", dict(width=80, height=200, radius=45, thickness=3),
+          (80.0, 27.13, 200.0), (42000, 45000))
+    check("70mm_bottle", dict(width=80, height=200, radius=35, thickness=3, bottom=1),
+          (76.0, 42.0, 200.0), (49000, 54000))
+    check("minimum", dict(width=50, height=80, radius=50, thickness=1),
+          (50.0, 11.42, 80.0), (5000, 6000))
+    check("maximum", dict(width=200, height=340, radius=300, thickness=5),
+          (200.0, 25.58, 340.0), (185000, 200000))
+    check("clamped", dict(width=200, height=260, radius=50, thickness=3),
+          (106.0, 57.0, 260.0), (70000, 100000))
+    with_bottom = build_cage(width=100, height=260, radius=50, thickness=3, bottom=1)
+    assert with_bottom.is_valid and len(with_bottom.solids()) == 1
+    assert with_bottom.volume > base.volume + 4000
+    assert size(with_bottom)[1] > size(base)[1]
+    print(f"ok  bottom shelf  bounds {size(with_bottom)[0]:.2f} x {size(with_bottom)[1]:.2f} x {size(with_bottom)[2]:.2f}"
+          f"  vol {with_bottom.volume:.0f} mm^3")
+    check("rows1cols1", dict(width=100, height=260, radius=50, thickness=3, rows=1, cols=1),
+          (100.0, 40.42, 260.0), (50000, 90000))
+    print("all checks passed")
