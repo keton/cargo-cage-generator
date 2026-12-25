@@ -44,6 +44,23 @@ if __name__ == "__main__":
           (200.0, 25.58, 340.0), (185000, 200000))
     check("clamped", dict(width=200, height=260, radius=50, thickness=3),
           (106.0, 57.0, 260.0), (70000, 100000))
+    check("wrap50", dict(width=80, height=260, radius=50, thickness=3, wrap=50),
+          (106.0, 57.0, 260.0), (70000, 100000))
+    check("wrap60_35", dict(width=80, height=200, radius=35, thickness=3, wrap=60),
+          (76.0, 53.74, 200.0), (59000, 62000))
+    with_wrap_bottom = build_cage(
+        width=80, height=200, radius=35, thickness=3, wrap=60, bottom=1
+    )
+    assert with_wrap_bottom.is_valid and len(with_wrap_bottom.solids()) == 1
+    assert with_wrap_bottom.volume > 64000
+    check("wrap100", dict(width=80, height=200, radius=35, thickness=3, wrap=100),
+          (76.0, 80.0, 200.0), (73000, 76000))
+    try:
+        build_cage(width=80, height=200, radius=35, thickness=3, wrap=101)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wrap > 100% must be refused")
     with_bottom = build_cage(width=100, height=260, radius=50, thickness=3, bottom=1)
     assert with_bottom.is_valid and len(with_bottom.solids()) == 1
     assert with_bottom.volume > base.volume + 4000

@@ -25,10 +25,13 @@ from pathlib import Path
 import build123d as bd
 
 # --- Main cargo dimensions (mm) ---
-WIDTH = 100.0  # 50-200
+WIDTH = 100.0  # chord width at outer arc; 0-wrap auto uses this (max semicircle)
 HEIGHT = 260.0  # 80-340
 RADIUS = 50.0  # 50-300
 THICKNESS = 3.0  # 1-5
+# Arc coverage as % of a full circle. 0 derives the arc from WIDTH (max 50% =
+# semicircle). Set 60 to wrap 216 degrees, gripping past the bottle's equator.
+WRAP = 0.0  # 0=auto, 1-100 (50=semicircle)
 
 # --- Bottom shelf (0 = off, 1 = on; the web option is currently ignored) ---
 BOTTOM = 0
@@ -60,6 +63,7 @@ DEFAULTS = {
     "height": HEIGHT,
     "radius": RADIUS,
     "thickness": THICKNESS,
+    "wrap": WRAP,
     "bottom": BOTTOM,
     "bottom_depth": BOTTOM_DEPTH,
     "bottom_thickness": BOTTOM_THICKNESS,
@@ -99,13 +103,31 @@ def _annular_sector(r_in, r_out, height, alpha, z0=0.0):
     inner = bd.Cylinder(r_in, height, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     tube = outer - inner
 
-    if alpha >= math.pi / 2 - 1e-9:
+    if alpha >= math.pi - 1e-9:
+        # Full circle: no radial opening to cut.
+        sector = tube
+    elif alpha > math.pi / 2 + 1e-9:
+        # Past a semicircle: remove the wedge of angular width 2*(pi-alpha)
+        # centred on -Y instead of keeping a +Y wedge.
+        beta = math.pi - alpha
+        length = (r_out + 2.0) / math.cos(beta)
+        gap = bd.extrude(
+            _wire_face([
+                (0.0, 0.0),
+                (-length * math.sin(beta), -length * math.cos(beta)),
+                (length * math.sin(beta), -length * math.cos(beta)),
+            ]),
+            amount=height,
+        )
+        sector = tube - gap
+    elif alpha >= math.pi / 2 - 1e-9:
         clip = bd.Box(
             2 * r_out + 4,
             r_out + 4,
             height,
             align=(bd.Align.CENTER, bd.Align.MIN, bd.Align.MIN),
         )
+        sector = tube & clip
     else:
         length = (r_out + 2.0) / math.cos(alpha)
         clip = bd.extrude(
@@ -116,8 +138,8 @@ def _annular_sector(r_in, r_out, height, alpha, z0=0.0):
             ]),
             amount=height,
         )
+        sector = tube & clip
 
-    sector = tube & clip
     return bd.Pos(0, 0, z0) * sector if z0 else sector
 
 
@@ -153,6 +175,7 @@ def build_cage(
     height=260.0,
     radius=50.0,
     thickness=3.0,
+    wrap=0.0,
     bottom=0,
     bottom_depth=15.0,
     bottom_thickness=4.0,
@@ -180,13 +203,21 @@ def build_cage(
     height = float(height)
     radius = float(radius)
     thickness = float(thickness)
+    wrap = float(wrap)
     bottom = bool(bottom)
 
     outer_r = radius + thickness
-    # The generator truncates the plate at chord width W on the outer surface,
-    # clamping to a half cylinder when W exceeds the outer diameter.
-    ratio = min(width / (2.0 * outer_r), 1.0)
-    alpha = math.asin(ratio)
+    if wrap > 0.0:
+        if wrap > 100.0 + 1e-9:
+            raise ValueError("wrap must be between 0 and 100 percent of a circle")
+        # Explicit arc coverage: 50% is a semicircle, 60% wraps 216 degrees.
+        alpha = math.pi * min(wrap, 100.0) / 100.0
+    else:
+        # The generator truncates the plate at chord width W on the outer
+        # surface, clamping to a half cylinder when W exceeds the outer
+        # diameter.
+        ratio = min(width / (2.0 * outer_r), 1.0)
+        alpha = math.asin(ratio)
     s_half = radius * alpha  # arc length from centre line to edge, inner face
 
     # --- rows and columns, matching the sampled Orof layout ---
@@ -310,6 +341,9 @@ def main(argv=None):
     g.add_argument("--height", type=float, default=HEIGHT, help="plate height (80-340)")
     g.add_argument("--radius", type=float, default=RADIUS, help="inner bend radius (20-300)")
     g.add_argument("--thickness", type=float, default=THICKNESS, help="plate thickness (1-5)")
+    g.add_argument("--wrap", type=float, default=WRAP,
+                   help="arc coverage as %% of full circle (0=derive from width, "
+                        "50=semicircle, 60=216 degrees)")
     g.add_argument("--bottom", action="store_true", default=bool(BOTTOM),
                    help="add the bottom shelf")
     g.add_argument("--bottom-depth", type=float, default=BOTTOM_DEPTH, help="shelf reach (5-40)")

@@ -33,6 +33,7 @@ from cargo_cage import DEFAULTS, build_cage
 # (tab, key, label, kind, min, max, slider step, unit)
 CONTROLS = [
     ("Main", "width", "Width", "float", 50, 200, 1, "mm"),
+    ("Main", "wrap", "Wrap % (0=auto)", "float", 0, 95, 1, ""),
     ("Main", "height", "Height", "float", 80, 340, 1, "mm"),
     ("Main", "radius", "Radius", "float", 20, 300, 1, "mm"),
     ("Main", "thickness", "Thickness", "float", 1, 5, 0.5, "mm"),
@@ -351,7 +352,9 @@ class CageGUI:
         tk.Label(
             left,
             text="Numeric boxes accept values outside slider ranges; "
-                 "the model rebuilds whenever the combination is valid.",
+                 "the model rebuilds whenever the combination is valid.\n"
+                 "Wrap % > 0 sets arc coverage directly (50 = semicircle, "
+                 "60 = wraps past both sides); Width applies when Wrap is 0.",
             fg="#6b7280", anchor="w", justify="left", wraplength=370,
         ).pack(fill="x", pady=(8, 0))
 

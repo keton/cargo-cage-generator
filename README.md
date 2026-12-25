@@ -87,8 +87,8 @@ The rebuild reproduces every sampled bounding box to within 0.05 mm.
 .venv/bin/python src/cargo_cage_gui.py
 ```
 
-The left side has tabs of sliders with numeric boxes: **Main** (dimensions and
-bottom shelf), **Slots** (slot width, rows, columns, gaps, recess), and
+The left side has tabs of sliders with numeric boxes: **Main** (dimensions,
+wrap, and bottom shelf), **Slots** (slot width, rows, columns, gaps, recess), and
 **Rail & Mount** (rail size and keyhole mounts). Changes rebuild the preview
 automatically. Sliders cover common ranges; numeric boxes accept any value and
 act as overrides (outside-range values are highlighted). The build is attempted
@@ -114,6 +114,11 @@ at the top of `src/cargo_cage.py` changes the GUI/CLI defaults too.
 Parameters:
 
 - `width`, `height`, `radius`, `thickness` — same meanings as the web tool.
+  `width` is the chord at the outer arc and therefore caps at a semicircle.
+- `wrap` — arc coverage as a percentage of a full circle. `0` (default)
+  derives the arc from `width`, capping at 50 % (semicircle). Set `60` to wrap
+  216° around the bottle, gripping past both sides without straps; `50` is
+  explicitly a semicircle, and `100` closes the tube.
 - `bottom` — `0` matches the web output; `1` adds a bottom shelf.
 - `bottom_depth`, `bottom_thickness` — shelf reach toward the cargo side and
   shelf height; the shelf is clamped to stay below the first slot row.
@@ -132,7 +137,9 @@ Parameters:
   radius 45, thickness 3, `bottom = 1`. This is exported as
   `exports/cargo_cage_nalgene_bottom.*`.
 - **70 mm diameter bottle:** radius 35, width 80 (clamps to the 76 mm outer
-  width), height 200, thickness 3, `bottom = 1`. Radius works below the Orof
+  width), height 200, thickness 3, `bottom = 1`. Add `wrap = 60` (`--wrap 60`
+  or the GUI **Wrap %** control) for a 216° grip that wraps past the bottle's
+  equator instead of stopping at the semicircle. Radius works below the Orof
   50 mm minimum; sliders go down to 20 mm, and numeric entry can go lower.
 - **Cargo / dry bag:** measure the loaded diameter, set `radius` to that
   radius, `width` roughly 80–100 mm or more, and `height` to the supported
@@ -157,9 +164,9 @@ python3 -m venv .venv
 .venv/bin/python src/check_cargo_cage.py
 ```
 
-Checks default, Nalgene, minimum, maximum, clamped-width, one-row/one-column
-and bottom-shelf configurations: one valid solid, bounds against the reference
-samples and expected volume bands. Also verified with shaded snapshots from
+Checks default, Nalgene, minimum, maximum, clamped-width, wrap 50/60/100,
+one-row/one-column and bottom-shelf configurations: one valid solid, bounds
+against the reference samples and expected volume bands. Also verified with shaded snapshots from
 front, back, top, bottom, left and iso cameras, and by inspecting the end
 faces: one planar face at Z=0 and one at Z=H, with no corner-blend faces.
 
