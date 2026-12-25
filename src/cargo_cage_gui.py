@@ -45,6 +45,7 @@ CONTROLS = [
     ("Slots", "row_gap", "Row gap", "float", 2, 30, 1, "mm"),
     ("Slots", "edge_margin", "Edge margin", "float", 2, 20, 1, "mm"),
     ("Slots", "min_gap", "Min slot gap", "float", 1, 20, 0.1, "mm"),
+    ("Slots", "pocket_width", "Centre recess width", "float", 4, 40, 1, "mm"),
     ("Slots", "pocket_depth", "Centre recess depth", "float", 0, 5, 0.5, "mm"),
     ("Rail & Mount", "rail_height", "Rail height", "float", 0, 12, 0.5, "mm"),
     ("Rail & Mount", "rail_top_width", "Rail top width", "float", 8, 30, 1, "mm"),

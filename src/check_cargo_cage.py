@@ -69,4 +69,37 @@ if __name__ == "__main__":
           f"  vol {with_bottom.volume:.0f} mm^3")
     check("rows1cols1", dict(width=100, height=260, radius=50, thickness=3, rows=1, cols=1),
           (100.0, 40.42, 260.0), (50000, 90000))
+
+    # One wide slot per side must not drag the centre recess width with it.
+    wide = check(
+        "cols1wide",
+        dict(width=100, height=260, radius=50, thickness=3, cols=1, slot_width=36),
+        (100.0, 40.42, 260.0), (67000, 69500),
+    )
+    narrow_pocket = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        cols=1, slot_width=36, pocket_width=8,
+    )
+    wider_pocket = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        cols=1, slot_width=36, pocket_width=20,
+    )
+    assert narrow_pocket.volume > wide.volume > wider_pocket.volume
+    # The same 2 mm centre recess removes the same volume with 30 mm and 36 mm
+    # side slots, proving its width is not tied to the side-slot width.
+    s30_no = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        cols=1, slot_width=30, pocket_depth=0,
+    )
+    s30_yes = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        cols=1, slot_width=30, pocket_depth=2,
+    )
+    s36_no = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        cols=1, slot_width=36, pocket_depth=0,
+    )
+    removed_30 = s30_no.volume - s30_yes.volume
+    removed_36 = s36_no.volume - wide.volume
+    assert abs(removed_30 - removed_36) < 1.0, (removed_30, removed_36)
     print("all checks passed")

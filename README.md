@@ -44,9 +44,11 @@ Two more findings:
     `clamp(0.2 * W, 10, 16)` mm (10 at W50, 12 at W60, 14 at W70, 16 at W80).
   - Samples: W100/R50/T3 gives 2 columns per side, centers 23.82 and 47.64 mm
     along the inner arc. W200/R100/T3 gives 6 per side. W80/R45/T3 gives 1.
-- **Centre recess:** shallow obround pocket, 14 mm wide (or the one-column
-  width above) and one row tall, cut 2 mm into the concave face on the
-  centreline.
+- **Centre recess:** shallow obround pocket and one row tall, cut 2 mm into
+  the concave face on the centreline. The reference makes it 14 mm wide, or
+  the one-column width above; this rebuild gives it an independent
+  `pocket_width` (default 14 mm) so wide side slots do not widen the recess
+  and cut away the centre spine.
 - **Rear rail:** runs the full height on the convex side, 4 mm proud of the
   outer arc at the apex, 12 mm flat top, roughly 16 mm at the base. It carries
   M5 keyhole mounting slots on a standard 64 mm pitch:
@@ -126,8 +128,9 @@ Parameters:
   overrides it.
 - `slot_width`, `edge_margin`, `min_gap`, `row_gap` — tune the slot pattern.
   `slot_width = 0` selects the automatic 14 mm / one-column width.
-- `pocket_depth`, `rail_height`, `rail_top_width`, `rail_base_width` — centre
-  recess and rear rail size.
+- `pocket_width`, `pocket_depth` — centre recess width (default 14 mm) and
+  depth, independent of the side-slot layout; `pocket_depth = 0` disables it.
+- `rail_height`, `rail_top_width`, `rail_base_width` — rear rail size.
 - `mount_bolt`, `mount_pitch`, `mount_z0`, `mount_holes` — keyhole sizing and
   spacing. Default is M5 at 64 mm pitch, starting at z = 32 mm.
 
@@ -165,8 +168,9 @@ python3 -m venv .venv
 ```
 
 Checks default, Nalgene, minimum, maximum, clamped-width, wrap 50/60/100,
-one-row/one-column and bottom-shelf configurations: one valid solid, bounds
-against the reference samples and expected volume bands. Also verified with shaded snapshots from
+one-row/one-column, one-wide-column-per-side, independent-centre-recess and
+bottom-shelf configurations: one valid solid, bounds against the reference
+samples and expected volume bands. Also verified with shaded snapshots from
 front, back, top, bottom, left and iso cameras, and by inspecting the end
 faces: one planar face at Z=0 and one at Z=H, with no corner-blend faces.
 
@@ -179,3 +183,6 @@ Deliberate differences from the web generator:
    counts and keyhole positions still match.
 4. Top and bottom faces are flat square-cornered caps instead of the
    reference's rounded corners; the corner blend faces are intentionally gone.
+5. The centre recess width is controlled by `pocket_width` (default 14 mm)
+   instead of following the side-slot width, so a single wide column per side
+   cannot collapse the centre spine.

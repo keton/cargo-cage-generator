@@ -45,6 +45,7 @@ ROWS = 0  # 0-10
 ROW_GAP = 8.0  # 2-30
 EDGE_MARGIN = 7.0  # 2-20
 MIN_GAP = 3.4  # 1-20
+POCKET_WIDTH = 14.0  # centre recess width, independent of side slots
 POCKET_DEPTH = 2.0  # 0-5
 
 # --- Rear rail and M5 keyhole mounting (z_pitch = 64 mm bike standard) ---
@@ -73,6 +74,7 @@ DEFAULTS = {
     "row_gap": ROW_GAP,
     "edge_margin": EDGE_MARGIN,
     "min_gap": MIN_GAP,
+    "pocket_width": POCKET_WIDTH,
     "pocket_depth": POCKET_DEPTH,
     "rail_height": RAIL_HEIGHT,
     "rail_top_width": RAIL_TOP_WIDTH,
@@ -185,6 +187,7 @@ def build_cage(
     row_gap=8.0,
     edge_margin=7.0,
     min_gap=3.4,
+    pocket_width=14.0,
     pocket_depth=2.0,
     rail_height=4.0,
     rail_top_width=12.0,
@@ -205,6 +208,7 @@ def build_cage(
     thickness = float(thickness)
     wrap = float(wrap)
     bottom = bool(bottom)
+    pocket_width = float(pocket_width)
 
     outer_r = radius + thickness
     if wrap > 0.0:
@@ -236,14 +240,12 @@ def build_cage(
 
     if slot_width > 0:
         w_slot = float(slot_width)
-        w_key = w_slot
     elif ncols == 1:
         w_slot = min(max(0.2 * width, 10.0), 16.0)
-        w_key = max(w_slot, 12.0)
     else:
         w_slot = 14.0
-        w_key = 14.0
 
+    w_key = max(pocket_width, 0.0)
     start = w_key / 2.0
     end = s_half - edge_margin
     gap = (end - start - ncols * w_slot) / ncols
@@ -292,8 +294,8 @@ def build_cage(
             cutters.append(_radial_cut(side_profile, cut_r0, zc, theta, through))
             cutters.append(_radial_cut(side_profile, cut_r0, zc, -theta, through))
 
-    # shallow centre pockets on the inner face
-    if pocket_depth > 0:
+    # shallow centre pockets on the inner face; width is independent of side slots
+    if pocket_depth > 0 and w_key > 0:
         pocket_profile = _slot_profile(w_key, row_h)
         for zc in row_centers:
             cutters.append(
@@ -358,8 +360,10 @@ def main(argv=None):
     g.add_argument("--edge-margin", type=float, default=EDGE_MARGIN,
                    help="slot margin from the side edge (2-20)")
     g.add_argument("--min-gap", type=float, default=MIN_GAP, help="minimum gap between slots (1-20)")
+    g.add_argument("--pocket-width", type=float, default=POCKET_WIDTH,
+                   help="centre recess width (4-40), independent of side slots")
     g.add_argument("--pocket-depth", type=float, default=POCKET_DEPTH,
-                   help="centre recess depth (0-5)")
+                   help="centre recess depth (0-5; 0 = off)")
 
     g = parser.add_argument_group("rear rail and keyhole mounts (mm)")
     g.add_argument("--rail-height", type=float, default=RAIL_HEIGHT, help="rail height above plate (0-12)")
