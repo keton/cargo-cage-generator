@@ -74,7 +74,7 @@ if __name__ == "__main__":
     wide = check(
         "cols1wide",
         dict(width=100, height=260, radius=50, thickness=3, cols=1, slot_width=36),
-        (100.0, 40.42, 260.0), (67000, 69500),
+        (100.0, 40.42, 260.0), (62000, 64000),
     )
     narrow_pocket = build_cage(
         width=100, height=260, radius=50, thickness=3,
@@ -102,4 +102,11 @@ if __name__ == "__main__":
     removed_30 = s30_no.volume - s30_yes.volume
     removed_36 = s36_no.volume - wide.volume
     assert abs(removed_30 - removed_36) < 1.0, (removed_30, removed_36)
+    # Wide slot on a small radius: the radial cutter must start inside the
+    # inner wall or it leaves a leftover sliver on the inner face.
+    check(
+        "wide_slot_sliver",
+        dict(height=180, radius=35, cols=1, slot_width=30, edge_margin=10),
+        (76.0, 42.0, 180.0), (41500, 42700),
+    )
     print("all checks passed")

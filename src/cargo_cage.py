@@ -171,6 +171,17 @@ def _radial_cut(profile, r0, z_center, theta, depth):
     return bd.extrude(plane * profile, amount=depth)
 
 
+def _radial_start(radius, half_width):
+    """Start radius where a straight radial cutter stays inside the inner wall.
+
+    A cutter prism is straight, so a profile at tangential offset u sits at
+    sqrt(r0^2 + u^2) from the cage axis. Starting at radius - 1 leaves a sliver
+    of material on the inner face when the slot is wide relative to the radius.
+    """
+    inner = math.sqrt(max(radius * radius - half_width * half_width, 0.0))
+    return max(0.0, inner - 1.0)
+
+
 def build_cage(
     *,
     width=100.0,
@@ -283,23 +294,25 @@ def build_cage(
 
     # --- cutters ---
     cutters = []
-    cut_r0 = radius - 1.0
-    through = thickness + 2.0
+    side_r0 = _radial_start(radius, w_slot / 2.0)
+    side_depth = outer_r + 1.0 - side_r0
 
     # side slots (full through)
     side_profile = _slot_profile(w_slot, row_h)
     for zc in row_centers:
         for s_c in centers_s:
             theta = s_c / radius
-            cutters.append(_radial_cut(side_profile, cut_r0, zc, theta, through))
-            cutters.append(_radial_cut(side_profile, cut_r0, zc, -theta, through))
+            cutters.append(_radial_cut(side_profile, side_r0, zc, theta, side_depth))
+            cutters.append(_radial_cut(side_profile, side_r0, zc, -theta, side_depth))
 
     # shallow centre pockets on the inner face; width is independent of side slots
     if pocket_depth > 0 and w_key > 0:
+        pocket_r0 = _radial_start(radius, w_key / 2.0)
+        pocket_depth_r = radius + pocket_depth - pocket_r0
         pocket_profile = _slot_profile(w_key, row_h)
         for zc in row_centers:
             cutters.append(
-                _radial_cut(pocket_profile, cut_r0, zc, 0.0, 1.0 + pocket_depth)
+                _radial_cut(pocket_profile, pocket_r0, zc, 0.0, pocket_depth_r)
             )
 
     # M5 keyhole mount slots through plate + rail, on a 64 mm pitch
@@ -309,10 +322,11 @@ def build_cage(
     else:
         n_mount = max(0, int(math.floor((height - mount_z0 - top_extent) / mount_pitch)) + 1)
     keyhole_profile = _keyhole_profile(mount_bolt)
-    keyhole_depth = (thickness + max(rail_height, 0.0) + 2.0)
+    keyhole_r0 = _radial_start(radius, mount_bolt)
+    keyhole_depth = (outer_r + max(rail_height, 0.0) + 1.0 - keyhole_r0)
     for k in range(n_mount):
         zk = mount_z0 + k * mount_pitch
-        cutters.append(_radial_cut(keyhole_profile, cut_r0, zk, 0.0, keyhole_depth))
+        cutters.append(_radial_cut(keyhole_profile, keyhole_r0, zk, 0.0, keyhole_depth))
 
     if cutters:
         body = body - cutters
