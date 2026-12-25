@@ -1,0 +1,2 @@
+# Standalone build123d CAD model; no cad server or OCP required.
+build123d==0.15.0
