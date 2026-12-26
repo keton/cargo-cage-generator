@@ -48,7 +48,8 @@ at the top of `src/cargo_cage.py` changes the GUI/CLI defaults too.
   explicitly a semicircle, and `100` closes the tube.
 - `bottom` — `0` matches the web output; `1` adds a bottom shelf.
 - `bottom_depth`, `bottom_thickness` — shelf reach toward the cargo side and
-  shelf height; the shelf is clamped to stay below the first slot row.
+  shelf height; the first slot row keeps the standard bottom margin above
+  the shelf.
 - `cols`, `rows` — `0` uses the automatic Orof layout; a positive number
   overrides it.
 - `slot_width`, `edge_margin`, `min_gap`, `row_gap` — tune the slot pattern.

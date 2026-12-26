@@ -235,12 +235,22 @@ def build_cage(
         alpha = math.asin(ratio)
     s_half = radius * alpha  # arc length from centre line to edge, inner face
 
+    # --- optional bottom shelf, laid out before the rows so it adds to their margin ---
+    shelf_t = 0.0
+    shelf_depth = 0.0
+    if bottom:
+        shelf_depth = min(float(bottom_depth), radius - 5.0)
+        if shelf_depth > 0 and float(bottom_thickness) > 0:
+            shelf_t = float(bottom_thickness)
+
     # --- rows and columns, matching the sampled Orof layout ---
+    # The bottom margin sits above the shelf, so the shelf does not eat into it.
+    bottom_margin = BOTTOM_MARGIN + shelf_t
     nrows = rows if rows > 0 else max(1, int(height // 60.0))
-    row_h = (height - BOTTOM_MARGIN - nrows * row_gap) / nrows
+    row_h = (height - bottom_margin - nrows * row_gap) / nrows
     if row_h <= 2.0:
         raise ValueError("height is too small for the requested rows / row_gap")
-    row_zs = [BOTTOM_MARGIN + i * (row_h + row_gap) for i in range(nrows)]
+    row_zs = [bottom_margin + i * (row_h + row_gap) for i in range(nrows)]
     row_centers = [z + row_h / 2.0 for z in row_zs]
 
     if cols > 0:
@@ -293,11 +303,8 @@ def build_cage(
         body = body + rail
 
     # --- optional bottom shelf ---
-    if bottom:
-        depth = min(float(bottom_depth), radius - 5.0)
-        shelf_t = min(float(bottom_thickness), BOTTOM_MARGIN)
-        if depth > 0 and shelf_t > 0:
-            body = body + _annular_sector(radius - depth, radius, shelf_t, alpha)
+    if shelf_t > 0:
+        body = body + _annular_sector(radius - shelf_depth, radius, shelf_t, alpha)
 
     # --- cutters ---
     cutters = []

@@ -76,7 +76,8 @@ The rebuild reproduces every sampled bounding box to within 0.05 mm.
 
 ## Deliberate differences from the web generator
 
-1. `bottom = 1` creates a real shelf instead of being ignored.
+1. `bottom = 1` creates a real shelf instead of being ignored, with the
+   slot rows shifted up so the 5 mm bottom margin sits above the shelf.
 2. The rear rail is solid instead of hollow.
 3. Sub-70 mm widths use the same 7 mm edge margin as larger cages; the
    reference pulls the edge margin in slightly for W50–W60. The slot widths,

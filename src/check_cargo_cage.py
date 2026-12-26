@@ -67,6 +67,15 @@ if __name__ == "__main__":
     assert size(with_bottom)[1] > size(base)[1]
     print(f"ok  bottom shelf  bounds {size(with_bottom)[0]:.2f} x {size(with_bottom)[1]:.2f} x {size(with_bottom)[2]:.2f}"
           f"  vol {with_bottom.volume:.0f} mm^3")
+    # The 5 mm bottom margin must sit above a 5 mm shelf, so the first slot
+    # row (including centre recess) starts at z = 10, not z = 5.
+    thick_shelf = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        bottom=1, bottom_thickness=5,
+    )
+    assert thick_shelf.is_inside((0.0, 51.5, 7.5)), "slot cuts into shelf margin"
+    assert not thick_shelf.is_inside((0.0, 51.5, 11.0)), "slot row missing above shelf"
+    print("ok  shelf margin")
     check("rows1cols1", dict(width=100, height=260, radius=50, thickness=3, rows=1, cols=1),
           (100.0, 40.42, 260.0), (50000, 90000))
 
