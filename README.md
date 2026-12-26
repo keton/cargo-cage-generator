@@ -150,6 +150,24 @@ Parameters:
   larger `radius` and/or `slot_width` / `cols` override can be used to add
   strap positions.
 
+## Standalone binaries
+
+PyInstaller one-file builds of the GUI are in `dist/` (ignored by git):
+
+- `dist/cargo-cage-gui` — Linux x86-64
+- `dist/cargo-cage-gui.exe` — Windows x64
+
+Both bundle Python, tkinter, build123d, nanocct and lib3mf, so no system Python
+or dependencies are needed. Rebuild on the target OS (PyInstaller does not
+cross-compile) with `./build_linux.sh` or `build_windows.bat`; both create or
+reuse the local `.venv`, install the pinned dependencies into it and write to
+`dist/`. `PYTHON` picks the base interpreter (`python3` / `python` by default)
+only when `.venv` has to be created.
+
+Pushing a git tag runs `.github/workflows/release.yml`, builds both binaries on
+GitHub runners and attaches them to a draft GitHub release. The first launch
+unpacks the bundle to a temp directory, so startup takes a few seconds.
+
 ## Local test venv
 
 Uses standalone `build123d` only; works on the system Python 3.15 (no 3.14 or
