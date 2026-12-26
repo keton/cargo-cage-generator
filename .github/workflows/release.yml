@@ -15,12 +15,8 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            script: ./build_linux.sh
-            shell: bash
             asset: cargo-cage-gui
           - os: windows-latest
-            script: build_windows.bat
-            shell: cmd
             asset: cargo-cage-gui.exe
     runs-on: ${{ matrix.os }}
     steps:
@@ -31,9 +27,13 @@ jobs:
       - name: Install Tk runtime (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y tk8.6
-      - name: Build
-        shell: ${{ matrix.shell }}
-        run: ${{ matrix.script }}
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: ./build_linux.sh
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: build_windows.bat
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
