@@ -76,6 +76,19 @@ if __name__ == "__main__":
     assert thick_shelf.is_inside((0.0, 51.5, 7.5)), "slot cuts into shelf margin"
     assert not thick_shelf.is_inside((0.0, 51.5, 11.0)), "slot row missing above shelf"
     print("ok  shelf margin")
+    # Auto keyhole mounts stay centered in the middle centre recess as height
+    # changes within the same row count (180, 200, 220 all use three rows).
+    for h in (180.0, 200.0, 220.0):
+        cage = build_cage(width=100, height=h, radius=50, thickness=3)
+        mid = (5.0 + h - 8.0) / 2.0
+        assert not cage.is_inside((0.0, 52.5, mid)), f"middle mount missing at H={h}"
+        assert not cage.is_inside((0.0, 52.5, mid - 64.0)), f"lower mount missing at H={h}"
+        assert not cage.is_inside((0.0, 52.5, mid + 64.0)), f"upper mount missing at H={h}"
+        assert cage.is_inside((0.0, 52.5, mid - 20.0)), f"stray mount hole at H={h}"
+    # A positive mount_z0 still sets the first keyhole height manually.
+    manual = build_cage(width=100, height=220, radius=50, thickness=3, mount_z0=32)
+    assert not manual.is_inside((0.0, 52.5, 32.0))
+    print("ok  mount centering")
     check("rows1cols1", dict(width=100, height=260, radius=50, thickness=3, rows=1, cols=1),
           (100.0, 40.42, 260.0), (50000, 90000))
 

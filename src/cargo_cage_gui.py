@@ -52,7 +52,7 @@ CONTROLS = [
     ("Rail & Mount", "rail_base_width", "Rail base width", "float", 8, 40, 1, "mm"),
     ("Rail & Mount", "mount_bolt", "Mount bolt", "float", 3, 8, 0.5, "mm"),
     ("Rail & Mount", "mount_pitch", "Mount pitch", "float", 20, 120, 1, "mm"),
-    ("Rail & Mount", "mount_z0", "First mount Z", "float", 10, 100, 1, "mm"),
+    ("Rail & Mount", "mount_z0", "First mount Z (0=auto)", "float", 0, 100, 1, "mm"),
     ("Rail & Mount", "mount_holes", "Mount holes (0=auto)", "int", 0, 10, 1, ""),
 ]
 

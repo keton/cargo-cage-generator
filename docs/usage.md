@@ -58,7 +58,9 @@ at the top of `src/cargo_cage.py` changes the GUI/CLI defaults too.
   depth, independent of the side-slot layout; `pocket_depth = 0` disables it.
 - `rail_height`, `rail_top_width`, `rail_base_width` — rear rail size.
 - `mount_bolt`, `mount_pitch`, `mount_z0`, `mount_holes` — keyhole sizing and
-  spacing. Default is M5 at 64 mm pitch, starting at z = 32 mm.
+  spacing. Default is M5 at 64 mm pitch, centered on the slot rows so each
+  keyhole stays inside its centre recess; set `mount_z0` > 0 for a fixed
+  first-keyhole height.
 
 ## Common settings
 

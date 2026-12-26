@@ -5,14 +5,17 @@ radius 50-300, thickness 1-5):
   * curved plate: inner radius R, thickness T, outer chord width W, height H
   * obround side slots, rows = floor(H / 60), columns chosen to keep a gap
   * shallow obround recess down the inside centre line
- * raised rear rail with M5 keyhole mounts on a 64 mm pitch (z = 32 + 64k)
+ * raised rear rail with M5 keyhole mounts on a 64 mm pitch, centered on the
+   slot-row layout so they stay in the centre recesses
  * flat top and bottom faces, with square corners (no corner rounding)
 
-Two deliberate differences from the web generator:
+Deliberate differences from the web generator:
   * orof.net currently ignores `type` and `bottom`; this model adds a real
     bottom shelf when `bottom = 1`
   * the rear rail is solid instead of the generator's hollow, partly-detached
     rail; outside appearance and the M5 keyhole mount function are unchanged
+  * keyhole mounts are centered on the slot rows by default instead of fixed
+    at z = 32 + 64k, so they stay inside the centre recesses as height changes
 
 Edit the numbers below and rerun the script; it prints the bounds and writes
 the default STEP/STL into exports/.
@@ -54,7 +57,7 @@ RAIL_TOP_WIDTH = 12.0  # 8-30
 RAIL_BASE_WIDTH = 16.0  # 8-40
 MOUNT_BOLT = 5.0  # 3-8
 MOUNT_PITCH = 64.0  # 20-120
-MOUNT_Z0 = 32.0  # 10-100
+MOUNT_Z0 = 0.0  # 0=auto (centered on the slot rows), >0 first keyhole height (10-100)
 MOUNT_HOLES = 0  # 0 = auto, up to 10
 
 BOTTOM_MARGIN = 5.0  # bottom of the first slot row, matching Orof
@@ -205,7 +208,7 @@ def build_cage(
     rail_base_width=16.0,
     mount_bolt=5.0,
     mount_pitch=64.0,
-    mount_z0=32.0,
+    mount_z0=0.0,
     mount_holes=0,
 ):
     """Build one cargo cage. All dimensions in millimetres.
@@ -331,15 +334,26 @@ def build_cage(
 
     # M5 keyhole mount slots through plate + rail, on a 64 mm pitch
     top_extent = 1.7 * mount_bolt + mount_bolt / 2.0
+    manual_z0 = float(mount_z0)
+    nominal_z0 = manual_z0 if manual_z0 > 0 else 32.0  # Orof's first keyhole
     if mount_holes > 0:
         n_mount = int(mount_holes)
     else:
-        n_mount = max(0, int(math.floor((height - mount_z0 - top_extent) / mount_pitch)) + 1)
+        n_mount = max(0, int(math.floor((height - nominal_z0 - top_extent) / mount_pitch)) + 1)
+    if manual_z0 > 0:
+        mount_zs = [manual_z0 + k * mount_pitch for k in range(n_mount)]
+    else:
+        # Center the pattern on the slot-row layout so a keyhole stays in its
+        # centre recess as height changes within one row count.
+        mid = (bottom_margin + height - row_gap) / 2.0
+        mount_zs = [
+            mid + (k - (n_mount - 1) / 2.0) * mount_pitch
+            for k in range(n_mount)
+        ]
     keyhole_profile = _keyhole_profile(mount_bolt)
     keyhole_r0 = _radial_start(radius, mount_bolt)
     keyhole_depth = (outer_r + max(rail_height, 0.0) + 1.0 - keyhole_r0)
-    for k in range(n_mount):
-        zk = mount_z0 + k * mount_pitch
+    for zk in mount_zs:
         cutters.append(_radial_cut(keyhole_profile, keyhole_r0, zk, 0.0, keyhole_depth))
 
     if cutters:
@@ -399,7 +413,8 @@ def main(argv=None):
     g.add_argument("--rail-base-width", type=float, default=RAIL_BASE_WIDTH, help="rail base width (8-40)")
     g.add_argument("--mount-bolt", type=float, default=MOUNT_BOLT, help="keyhole bolt size (3-8)")
     g.add_argument("--mount-pitch", type=float, default=MOUNT_PITCH, help="keyhole pitch (20-120)")
-    g.add_argument("--mount-z0", type=float, default=MOUNT_Z0, help="first keyhole height (10-100)")
+    g.add_argument("--mount-z0", type=float, default=MOUNT_Z0,
+                   help="first keyhole height (0 = auto, centered on the slot rows)")
     g.add_argument("--mount-holes", type=int, default=MOUNT_HOLES,
                    help="number of keyhole mounts (0 = automatic)")
 

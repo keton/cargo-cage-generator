@@ -48,7 +48,10 @@ Two more findings:
   M5 keyhole mounting slots on a standard 64 mm pitch:
   - keyhole profile has a Ø10 circle and a 5 mm wide slot, rounded at the top,
     16 mm overall
-  - circle centres at `z = 32 + 64k`
+  - reference circle centres at `z = 32 + 64k`; this rebuild centers the
+    pattern on the slot-row layout by default (`mount_z0 = 0`) so each
+    keyhole stays inside its centre recess as height changes, or starts at
+    `mount_z0` when that is positive
   - count is `floor((H - 43) / 64) + 1`, giving 1 at H80, 2 at H120,
     3 at H200, 4 at H260 and 5 at H340
   - cut through plate + rail.
@@ -87,3 +90,6 @@ The rebuild reproduces every sampled bounding box to within 0.05 mm.
 5. The centre recess width is controlled by `pocket_width` (default 14 mm)
    instead of following the side-slot width, so a single wide column per side
    cannot collapse the centre spine.
+6. Keyhole mounts are centered on the slot rows by default instead of fixed
+   at `z = 32 + 64k`, keeping them inside the centre recesses as the height
+   changes within one row count.
