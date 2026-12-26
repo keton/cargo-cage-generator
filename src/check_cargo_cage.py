@@ -70,6 +70,24 @@ if __name__ == "__main__":
     check("rows1cols1", dict(width=100, height=260, radius=50, thickness=3, rows=1, cols=1),
           (100.0, 40.42, 260.0), (50000, 90000))
 
+    # A rail wider than the curved plate at its base must sit on the outer arc,
+    # not overhang it and leave a void under the base corners.
+    wide_rail = build_cage(
+        width=100, height=260, radius=50, thickness=3,
+        rail_top_width=20, rail_base_width=24,
+    )
+    assert wide_rail.is_valid and len(wide_rail.solids()) == 1
+    assert abs(size(wide_rail)[0] - 100.0) < 0.05
+    assert abs(size(wide_rail)[1] - 40.42) < 0.05
+    outer_r = 53.0
+    half_base = 12.0
+    x_probe = half_base - 0.5
+    y_arc = (outer_r * outer_r - x_probe * x_probe) ** 0.5
+    probe = (x_probe, (y_arc + outer_r - 1.0) / 2.0, 10.0)
+    assert wide_rail.is_inside(probe), f"void under wide rail base at {probe}"
+    print(f"ok  wide_rail     bounds {size(wide_rail)[0]:.2f} x {size(wide_rail)[1]:.2f}"
+          f" x {size(wide_rail)[2]:.2f}  vol {wide_rail.volume:.0f} mm^3")
+
     # One wide slot per side must not drag the centre recess width with it.
     wide = check(
         "cols1wide",

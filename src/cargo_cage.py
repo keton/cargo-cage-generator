@@ -272,17 +272,24 @@ def build_cage(
 
     # --- rear rail (solid; the web version is hollow) ---
     if rail_height > 0 and rail_top_width > 0:
-        y0 = outer_r - 1.0
         y1 = outer_r + rail_height
         half_base = max(rail_base_width, rail_top_width) / 2.0
         half_top = min(rail_base_width, rail_top_width) / 2.0
+        # Base corners sit on the outer arc, so the rail meets the curved
+        # plate instead of overhanging it with a flat base.
+        y_base = math.sqrt(max(outer_r * outer_r - half_base * half_base, 0.0))
         rail_pts = [
-            (-half_base, y0),
-            (half_base, y0),
+            (-half_base, y_base),
+            (half_base, y_base),
             (half_top, y1),
             (-half_top, y1),
         ]
         rail = bd.extrude(_wire_face(rail_pts), amount=height)
+        if y_base < radius:
+            # A wide base chord dips into the bottle cavity: trim it flush.
+            rail -= bd.Cylinder(
+                radius, height, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+            )
         body = body + rail
 
     # --- optional bottom shelf ---
